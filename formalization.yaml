@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): https://github.com/mathlib-initiative/formalization.yaml
+
+version: "v0.4"
+
+project:
+  name: "Constructive arboricity in almost-linear time"
+  description: >-
+    A Lean 4 formalization of Theorems 1 and 2 of I. Gholami, M. T. Hajiaghayi, M. JafariRaviz, A.
+    Kaviani, S. Mohammadkhani and A. Shahrezaei, Constructive Arboricity in Almost-Linear Time.
+    Theorem 1 gives one deterministic word-RAM program that, given a multigraph with n vertices and
+    m edges, computes its arboricity a and a partition of its edges into a forests within
+    K*n + (m+2)^(1+eps(m)) steps, with eps(m) tending to 0. Theorem 2 gives, for every deterministic
+    minimum-cost flow program Q, one deterministic word-RAM program that, given a multigraph G and a
+    positive integer k, finds a partition of the edges of G into k forests or a violating set. If
+    T(N) bounds the steps of Q on the network N, there is a list of flow networks with
+    O(m log k log^2 m) arcs in total such that the program takes O(n + m log k log^2 m) steps plus
+    O(T(N) + a) steps for each network N of the list with a arcs. The statement does not say that
+    these are the networks the program gives to Q. Minimum-cost flow (Lemma 2.5 of the paper, by van
+    den Brand et al.) is proved by the package MinCostFlowAlmostLinear.
+  authors: ["Mahdi JafariRaviz"]
+  responsible_maintainers: ["Mahdi JafariRaviz"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Constructive Arboricity in Almost-Linear Time"
+    authors: ["Iman Gholami", "MohammadTaghi Hajiaghayi", "Mahdi JafariRaviz", "Alireza Kaviani",
+              "Soheil Mohammadkhani", "AmirMohammad Shahrezaei"]
+    type: "article"
+    location: "Section 1.1, Theorems 1 and 2"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+
+related_formalizations:
+  - id: "https://github.com/mahdi-jfri/WordRam"
+    relationship: "builds-on"
+    note: >-
+      The machine model of the statement (WordRAM/Model.lean), and the program logic, contracts,
+      standard library and linking that the proofs use.
+  - id: "https://github.com/mahdi-jfri/MinCostFlowAlmostLinear"
+    relationship: "builds-on"
+    note: >-
+      Deterministic almost-linear-time minimum-cost flow (Theorem 1.1 of van den Brand, Chen,
+      Kyng, Liu, Peng, Probst Gutenberg, Sachdeva and Sidford), which gives Lemma 2.5 of the paper
+      and is used for Theorem 1.
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68W40", "05C85", "05C70", "05C05"]
+
+status:
+  scope: >-
+    Theorems 1 and 2 of the paper. Theorem 1 is formalized in full. For Theorem 2, the list of flow
+    networks in the time bound is not tied to the flow calls that the program makes (see
+    fidelity).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Arboricity.theorem_1"
+      file: "Arboricity/Comparator/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "Arboricity.theorem_2"
+      file: "Arboricity/Comparator/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: >-
+    AI agents wrote all of the Lean code, under the direction of the author. This includes the
+    statement files (Arboricity/Statement/) and the machine model (WordRAM/Model.lean).
+
+fidelity:
+  divergences: >-
+    The statements make three modelling choices. First, the machine model: the statements use
+    deterministic programs of the word RAM in WordRAM/Model.lean, with words of
+    wordSize c input = c * (log_2(len + max + 2) + 1) bits for a single fixed constant c, and every
+    operation costs one step. Procedure registers are kept in frames on a call stack outside memory,
+    and a call costs as much as a constant-size frame. Second, the program of Theorem 2 takes the
+    minimum-cost flow program Q as a parameter, and its time bound has a separate term for flow.
+    There is a list L of networks with at most C m lg k lg^2 m arcs in total such that the cost is
+    at most C(n + m lg k lg^2 m + 1) plus D(T N + a) for each network N of L with a arcs. Here T
+    bounds the steps of Q on the networks the paper gives to minimum-cost flow (feasible, with at
+    least one arc, and with parameters of absolute value at most (a+1)^2), and L holds only such
+    networks. C does not depend on Q, and D depends only on Q and its word size. The statement says
+    only that L exists, not that L is the list of networks that the run gives to Q. So it bounds the
+    total time of the run, and it does not bound the arcs of the actual flow calls, or the work
+    outside them, on their own. On this point it is weaker than Theorem 2 of the paper. In the
+    proof, L collects the networks that the run gives to Q, but the statement does not record this.
+    Third, Theorem 1 bounds the time by K*n + (m+2)^(1+eps(m)) with eps(m) tending to 0, and lg x is
+    max(1, floor(log_2 x)), since the paper's logarithms are base 2 and count as at least 1. The
+    docstrings of Arboricity/Statement/ give the details. The proofs follow the paper. Where a proof
+    represents an object differently (for example, the graph G - A of Algorithm 4 keeps the vertices
+    of A as isolated vertices), the docstrings say so.
+
+review:
+  status: "self-assessed"
+  reviewers: ["Mahdi JafariRaviz"]
+  notes: >-
+    The author checked by hand that the statements and the machine model match Theorems 1 and 2
+    of the paper, with the differences listed under fidelity. These are the four files that
+    Arboricity/Comparator/Challenge.lean repeats: WordRAM/Model.lean and
+    Arboricity/Statement/Multigraph.lean, Flow.lean and Main.lean. The proofs were not read by
+    hand. Lean's kernel checks every proof, so the trust in the results rests on the statements,
+    not on how the proofs were written. No other person has reviewed the formalization.
+
+alignment:
+  namespace: "Arboricity"
+  statements:
+    - source: "Theorem 1"
+      lean: "Arboricity.theorem_1"
+      module: "Arboricity/Comparator/Solution.lean"
+      status: "proved"
+    - source: "Theorem 2"
+      lean: "Arboricity.theorem_2"
+      module: "Arboricity/Comparator/Solution.lean"
+      status: "proved"

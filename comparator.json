@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Arboricity.Comparator.Challenge",
+  "solution_module": "Arboricity.Comparator.Solution",
+  "theorem_names": [
+    "Arboricity.theorem_1",
+    "Arboricity.theorem_2"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
